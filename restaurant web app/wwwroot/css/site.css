@@ -1,0 +1,252 @@
+html {
+  font-size: 14px;
+  min-height: 100%;
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+:root {
+  --ink: #0b0b0b;
+  --paper: #ffffff;
+  --soft: #f4f4f4;
+  --line: #d9d9d9;
+  --muted: #686868;
+}
+
+body {
+  background: var(--soft);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+  margin-bottom: 72px;
+}
+
+a {
+  color: var(--ink);
+}
+
+.app-navbar {
+  background: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+  min-height: 74px;
+}
+
+.app-navbar .navbar-brand,
+.app-navbar .nav-link,
+.app-navbar .nav-link.text-dark {
+  color: var(--paper) !important;
+}
+
+.app-navbar .navbar-brand {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.app-navbar .nav-link {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  margin-left: 6px;
+  padding: 8px 12px;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus {
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.navbar-toggler {
+  background: var(--paper);
+  border-radius: 6px;
+}
+
+.app-container {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+  padding: 28px;
+}
+
+.page-header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 22px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.text-muted {
+  color: var(--muted) !important;
+}
+
+.menu-section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 22px;
+}
+
+.section-title {
+  align-items: center;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+}
+
+.section-title span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.meal-card {
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.meal-card .card-img-top {
+  aspect-ratio: 16 / 9;
+  background: var(--soft);
+  object-fit: cover;
+}
+
+.meal-card .card-body {
+  padding: 18px;
+}
+
+.meal-card .card-title {
+  font-weight: 700;
+}
+
+.meal-card .card-footer {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 14px 18px;
+}
+
+.badge {
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0;
+  padding: 6px 10px;
+}
+
+.badge-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.badge-inactive {
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+
+.empty-state {
+  background: var(--soft);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  margin: 0;
+  padding: 18px;
+}
+
+.form-panel {
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  padding: 22px;
+}
+
+.form-control,
+.form-select {
+  border-color: #9d9d9d;
+  border-radius: 6px;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.18rem rgba(0, 0, 0, 0.16);
+}
+
+.form-check-input:checked {
+  background-color: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn {
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.btn-dark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.btn-dark:hover,
+.btn-outline-dark:hover {
+  background: #2a2a2a;
+  border-color: #2a2a2a;
+}
+
+.btn-outline-secondary {
+  border-color: #a8a8a8;
+  color: #333333;
+}
+
+.alert-info {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.img-thumbnail {
+  border-color: var(--ink);
+  border-radius: 8px;
+}
+
+.app-footer {
+  background: var(--ink);
+  bottom: 0;
+  color: var(--paper);
+  line-height: 60px;
+  position: absolute;
+  width: 100%;
+}
+
+.app-footer a {
+  color: var(--paper);
+}
+
+@media (max-width: 767px) {
+  .app-container {
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    padding: 20px 16px;
+  }
+
+  .page-header {
+    align-items: flex-start !important;
+    flex-direction: column;
+    gap: 16px;
+  }
+}

@@ -1,0 +1,35 @@
+using Microsoft.EntityFrameworkCore;
+using restaurant_web_app.Data;
+using restaurant_web_app.Repository;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<RestaurantDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IMealRepository, MealRepository>();
+builder.Services.AddControllersWithViews();
+
+var app = builder.Build();
+
+await DatabaseSeeder.SeedAsync(app.Services);
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseRouting();
+
+app.UseAuthorization();
+
+app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Meal}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.Run();

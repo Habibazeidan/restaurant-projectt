@@ -1,0 +1,109 @@
+@model IEnumerable<restaurant_web_app.Models.MealCategory>
+
+@{
+    ViewData["Title"] = "Meals";
+}
+
+<div class="page-header d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <p class="eyebrow mb-2">Menu Management</p>
+        <h1 class="h2 mb-1">Meals</h1>
+        <p class="text-muted mb-0">Restaurant menu grouped by category.</p>
+    </div>
+    <a class="btn btn-dark" asp-controller="Meal" asp-action="Create">Add Meal</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No meal categories were found. Run the Entity Framework database update step first.
+    </div>
+}
+else
+{
+    foreach (var category in Model)
+    {
+        <section class="menu-section mb-4">
+            @{
+                var meals = category.MealCategoryMeals
+                    .Where(x => x.Meal != null)
+                    .Select(x => x.Meal!)
+                    .OrderBy(x => x.Name)
+                    .ToList();
+            }
+
+            <div class="section-title">
+                <h2 class="h5 mb-0">@category.Name</h2>
+                <span>@meals.Count item@(meals.Count == 1 ? "" : "s")</span>
+            </div>
+
+            @if (meals.Count == 0)
+            {
+                <p class="empty-state">No meals in this category yet.</p>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var meal in meals)
+                    {
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card meal-card h-100">
+                                @if (!string.IsNullOrWhiteSpace(meal.ImageUrl))
+                                {
+                                    <img src="@meal.ImageUrl" class="card-img-top" alt="@meal.Name" />
+                                }
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between gap-3">
+                                        <h3 class="h5 card-title mb-1">@meal.Name</h3>
+                                        <strong>@meal.Price.ToString("C")</strong>
+                                    </div>
+                                    <div class="mb-2">
+                                        @if (meal.IsActive)
+                                        {
+                                            <span class="badge badge-active">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-inactive">Inactive</span>
+                                        }
+                                    </div>
+                                    <p class="card-text text-muted">@meal.Description</p>
+
+                                    @if (meal.MealIngredients.Any())
+                                    {
+                                        <ul class="small mb-0">
+                                            @foreach (var mealIngredient in meal.MealIngredients)
+                                            {
+                                                <li>
+                                                    @mealIngredient.Ingredient?.Name:
+                                                    @mealIngredient.Quantity
+                                                    @mealIngredient.Ingredient?.Unit?.Name
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                </div>
+                                <div class="card-footer d-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-dark" asp-controller="Meal" asp-action="Edit" asp-route-id="@meal.Id">Edit</a>
+
+                                    @if (meal.IsActive)
+                                    {
+                                        <form asp-controller="Meal" asp-action="Deactivate" asp-route-id="@meal.Id" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-dark">Deactivate</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Meal" asp-action="Activate" asp-route-id="@meal.Id" method="post">
+                                            <button type="submit" class="btn btn-sm btn-dark">Activate</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    }
+}
