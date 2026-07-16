@@ -13,8 +13,16 @@ public class Meal
 
     public string? ImageUrl { get; set; }
     public bool IsActive { get; set; } = true;
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
+    public int? CreateUserId { get; set; }
+    public User? CreateUser { get; set; }
+
+    public int? UpdateUserId { get; set; }
+    public User? UpdateUser { get; set; }
+
     public ICollection<Menu> MealCategoryMeals { get; set; } = new List<Menu>();
-
-
     public ICollection<MealIngredient> MealIngredients { get; set; } = new List<MealIngredient>();
 }

@@ -2,6 +2,8 @@
 
 public class Menu
 {
+    public int Id { get; set; }
+
     public int MealId { get; set; }
     public Meal? Meal { get; set; }
 
