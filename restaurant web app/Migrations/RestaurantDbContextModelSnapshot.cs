@@ -30,8 +30,17 @@ namespace restaurant_web_app.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CreateUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("CurrentQuantity")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,1)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -40,14 +49,21 @@ namespace restaurant_web_app.Migrations
                     b.Property<int>("UnitId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UpdateUserId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreateUserId");
+
                     b.HasIndex("UnitId");
 
-                    b.ToTable("Ingredients");
+                    b.HasIndex("UpdateUserId");
+
+                    b.ToTable("Ingredients", (string)null);
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Meal", b =>
@@ -57,6 +73,12 @@ namespace restaurant_web_app.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CreateUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -75,9 +97,19 @@ namespace restaurant_web_app.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("UpdateUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
-                    b.ToTable("Meals");
+                    b.HasIndex("CreateUserId");
+
+                    b.HasIndex("UpdateUserId");
+
+                    b.ToTable("Meals", (string)null);
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.MealCategory", b =>
@@ -94,7 +126,7 @@ namespace restaurant_web_app.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MealCategories");
+                    b.ToTable("MealCategories", (string)null);
 
                     b.HasData(
                         new
@@ -148,22 +180,31 @@ namespace restaurant_web_app.Migrations
                     b.HasIndex("MealId", "IngredientId")
                         .IsUnique();
 
-                    b.ToTable("MealIngredients");
+                    b.ToTable("MealIngredients", (string)null);
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Menu", b =>
                 {
-                    b.Property<int>("MealId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("MealCategoryId")
                         .HasColumnType("int");
 
-                    b.HasKey("MealId", "MealCategoryId");
+                    b.Property<int>("MealId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("MealCategoryId");
 
-                    b.ToTable("Menu");
+                    b.HasIndex("MealId", "MealCategoryId")
+                        .IsUnique();
+
+                    b.ToTable("Menu", (string)null);
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Unit", b =>
@@ -180,7 +221,7 @@ namespace restaurant_web_app.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Units");
+                    b.ToTable("Units", (string)null);
 
                     b.HasData(
                         new
@@ -245,18 +286,49 @@ namespace restaurant_web_app.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Ingredient", b =>
                 {
+                    b.HasOne("restaurant_web_app.Models.User", "CreateUser")
+                        .WithMany()
+                        .HasForeignKey("CreateUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("restaurant_web_app.Models.Unit", "Unit")
                         .WithMany("Ingredients")
                         .HasForeignKey("UnitId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("restaurant_web_app.Models.User", "UpdateUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreateUser");
+
                     b.Navigation("Unit");
+
+                    b.Navigation("UpdateUser");
+                });
+
+            modelBuilder.Entity("restaurant_web_app.Models.Meal", b =>
+                {
+                    b.HasOne("restaurant_web_app.Models.User", "CreateUser")
+                        .WithMany()
+                        .HasForeignKey("CreateUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("restaurant_web_app.Models.User", "UpdateUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreateUser");
+
+                    b.Navigation("UpdateUser");
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.MealIngredient", b =>

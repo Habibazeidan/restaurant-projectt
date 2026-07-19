@@ -1,0 +1,66 @@
+@model IEnumerable<restaurant_web_app.Models.Ingredient>
+
+@{
+    ViewData["Title"] = "Ingredients";
+}
+
+<div class="page-header d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <p class="eyebrow mb-2">Inventory Management</p>
+        <h1 class="h2 mb-1">Ingredients</h1>
+        <p class="text-muted mb-0">Track stock quantity, unit type, and ingredient photos.</p>
+    </div>
+    <a class="btn btn-dark" asp-controller="Ingredient" asp-action="Create">Add Ingredient</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No ingredients were found. Add your first ingredient to start tracking inventory.
+    </div>
+}
+else
+{
+    <section class="menu-section">
+        <div class="section-title">
+            <h2 class="h5 mb-0">Stock Items</h2>
+            <span>@Model.Count() item@(Model.Count() == 1 ? "" : "s")</span>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var ingredient in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card meal-card h-100">
+                        @if (!string.IsNullOrWhiteSpace(ingredient.ImageUrl))
+                        {
+                            <img src="@ingredient.ImageUrl" class="card-img-top" alt="@ingredient.Name" />
+                        }
+                        else
+                        {
+                            <div class="card-img-top d-flex align-items-center justify-content-center text-muted">
+                                No image
+                            </div>
+                        }
+
+                        <div class="card-body">
+                            <h3 class="h5 card-title mb-1">@ingredient.Name</h3>
+                            <p class="card-text text-muted mb-0">
+                                @ingredient.CurrentQuantity.ToString("0.0") @ingredient.Unit?.Name
+                            </p>
+                        </div>
+
+                        <div class="card-footer">
+                            <a class="btn btn-sm btn-outline-dark"
+                               asp-controller="Ingredient"
+                               asp-action="Edit"
+                               asp-route-id="@ingredient.Id">
+                                Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}

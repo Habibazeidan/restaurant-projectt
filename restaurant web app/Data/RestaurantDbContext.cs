@@ -22,7 +22,8 @@ public class RestaurantDbContext : DbContext
             .IsUnique();
 
         modelBuilder.Entity<Menu>()
-            .HasKey(x => new { x.MealId, x.MealCategoryId });
+            .HasIndex(x => new { x.MealId, x.MealCategoryId })
+            .IsUnique();
 
         modelBuilder.Entity<Menu>()
             .HasOne(x => x.Meal)
@@ -33,6 +34,31 @@ public class RestaurantDbContext : DbContext
             .HasOne(x => x.MealCategory)
             .WithMany(x => x.MealCategoryMeals)
             .HasForeignKey(x => x.MealCategoryId);
+
+        modelBuilder.Entity<Ingredient>()
+            .HasOne(x => x.CreateUser)
+            .WithMany()
+            .HasForeignKey(x => x.CreateUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Ingredient>()
+            .HasOne(x => x.UpdateUser)
+            .WithMany()
+            .HasForeignKey(x => x.UpdateUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Meal>()
+            .HasOne(x => x.CreateUser)
+            .WithMany()
+            .HasForeignKey(x => x.CreateUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Meal>()
+            .HasOne(x => x.UpdateUser)
+            .WithMany()
+            .HasForeignKey(x => x.UpdateUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<User>()
             .HasIndex(x => x.Email)
             .IsUnique();
