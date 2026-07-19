@@ -63,7 +63,7 @@ namespace restaurant_web_app.Migrations
 
                     b.HasIndex("UpdateUserId");
 
-                    b.ToTable("Ingredients", (string)null);
+                    b.ToTable("Ingredients");
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Meal", b =>
@@ -109,7 +109,7 @@ namespace restaurant_web_app.Migrations
 
                     b.HasIndex("UpdateUserId");
 
-                    b.ToTable("Meals", (string)null);
+                    b.ToTable("Meals");
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.MealCategory", b =>
@@ -126,7 +126,7 @@ namespace restaurant_web_app.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MealCategories", (string)null);
+                    b.ToTable("MealCategories");
 
                     b.HasData(
                         new
@@ -180,7 +180,7 @@ namespace restaurant_web_app.Migrations
                     b.HasIndex("MealId", "IngredientId")
                         .IsUnique();
 
-                    b.ToTable("MealIngredients", (string)null);
+                    b.ToTable("MealIngredients");
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Menu", b =>
@@ -204,7 +204,7 @@ namespace restaurant_web_app.Migrations
                     b.HasIndex("MealId", "MealCategoryId")
                         .IsUnique();
 
-                    b.ToTable("Menu", (string)null);
+                    b.ToTable("Menu");
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Unit", b =>
@@ -221,7 +221,7 @@ namespace restaurant_web_app.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Units", (string)null);
+                    b.ToTable("Units");
 
                     b.HasData(
                         new
@@ -286,7 +286,27 @@ namespace restaurant_web_app.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 7, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "admin_one",
+                            FullName = "admin_one",
+                            PasswordHash = "admin_one",
+                            Role = "Admin"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 7, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "admin_two",
+                            FullName = "admin_two",
+                            PasswordHash = "admin_two",
+                            Role = "Admin"
+                        });
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Ingredient", b =>

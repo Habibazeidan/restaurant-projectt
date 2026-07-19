@@ -10,10 +10,14 @@
     <link rel="stylesheet" href="~/restaurant_web_app.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        var isLoggedIn = Context.Session.GetInt32("AdminId") is not null;
+        var adminName = Context.Session.GetString("AdminName");
+    }
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm app-navbar mb-4">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Meal" asp-action="Index">Restaurant Studio</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Restaurant Studio</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -23,13 +27,29 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Meal" asp-action="Index">Meals</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Ingredient" asp-action="Index">Ingredients</a>
-                        </li>
+                        @if (isLoggedIn)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Meal" asp-action="Index">Meals</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Ingredient" asp-action="Index">Ingredients</a>
+                            </li>
+                        }
                     </ul>
+                    <div class="d-flex align-items-center gap-2">
+                        @if (isLoggedIn)
+                        {
+                            <span class="navbar-text text-white">@adminName</span>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="btn btn-sm btn-light">Logout</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-light" asp-controller="Account" asp-action="Login">Login</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
