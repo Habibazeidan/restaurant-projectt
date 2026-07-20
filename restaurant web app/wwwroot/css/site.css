@@ -218,6 +218,95 @@ a {
   color: var(--ink);
 }
 
+.validation-summary-valid,
+.field-validation-valid {
+  display: none;
+}
+
+.validation-summary-errors ul {
+  margin-bottom: 0;
+}
+
+.meal-ingredient-picker {
+  position: relative;
+}
+
+.ingredient-dropdown {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+  margin-bottom: 14px;
+  max-width: 520px;
+  padding: 12px;
+}
+
+.ingredient-options {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ingredient-option {
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.ingredient-option:hover,
+.ingredient-option:focus {
+  background: var(--soft);
+  border-color: var(--ink);
+}
+
+.ingredient-option small,
+.ingredient-entry-name span {
+  color: var(--muted);
+}
+
+.ingredient-empty-message {
+  padding-top: 10px;
+}
+
+.selected-ingredients {
+  display: grid;
+  gap: 10px;
+}
+
+.ingredient-entry {
+  align-items: end;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(140px, 1fr) minmax(220px, 320px) auto;
+  padding: 12px;
+}
+
+.ingredient-entry-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ingredient-entry-name strong,
+.ingredient-entry-name span {
+  overflow-wrap: anywhere;
+}
+
+.ingredient-picker-empty {
+  margin-top: 10px;
+}
+
 .img-thumbnail {
   border-color: var(--ink);
   border-radius: 8px;
@@ -248,5 +337,10 @@ a {
     align-items: flex-start !important;
     flex-direction: column;
     gap: 16px;
+  }
+
+  .ingredient-entry {
+    align-items: stretch;
+    grid-template-columns: 1fr;
   }
 }

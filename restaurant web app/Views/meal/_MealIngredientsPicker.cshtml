@@ -1,0 +1,116 @@
+@model restaurant_web_app.ViewModels.MealFormVM
+
+@{
+    var hasIngredients = Model.Ingredients.Any();
+    var hasSelectedIngredients = Model.Ingredients.Any(x => x.IsSelected);
+}
+
+<div class="col-12 meal-ingredient-picker" data-ingredient-picker>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <h2 class="h5 mb-0">Ingredients</h2>
+        @if (hasIngredients)
+        {
+            <button type="button" class="btn btn-outline-dark btn-sm" data-ingredient-add>
+                + Add Ingredient
+            </button>
+        }
+    </div>
+
+    @if (!hasIngredients)
+    {
+        <p class="text-muted mb-0">No ingredients found yet. Add ingredients before saving meals.</p>
+    }
+    else
+    {
+        <div class="ingredient-dropdown d-none" data-ingredient-dropdown>
+            <label class="visually-hidden" for="ingredient-search">Search ingredients</label>
+            <input id="ingredient-search"
+                   type="search"
+                   class="form-control form-control-sm"
+                   placeholder="Search ingredients"
+                   autocomplete="off"
+                   data-ingredient-search />
+
+            <div class="ingredient-options" data-ingredient-options>
+                @for (var i = 0; i < Model.Ingredients.Count; i++)
+                {
+                    var ingredient = Model.Ingredients[i];
+                    var optionClass = ingredient.IsSelected ? "ingredient-option d-none" : "ingredient-option";
+                    var optionSearchText = $"{ingredient.IngredientName} {ingredient.UnitName}".ToLowerInvariant();
+
+                    <button type="button"
+                            class="@optionClass"
+                            data-ingredient-option
+                            data-ingredient-id="@ingredient.IngredientId"
+                            data-search-text="@optionSearchText"
+                            disabled="@ingredient.IsSelected">
+                        <span>@ingredient.IngredientName</span>
+                        <small>@ingredient.UnitName</small>
+                    </button>
+                }
+            </div>
+
+            <p class="ingredient-empty-message text-muted d-none mb-0" data-ingredient-no-results>
+                No ingredients found.
+            </p>
+            <p class="ingredient-empty-message text-muted d-none mb-0" data-ingredient-all-selected>
+                All ingredients have been added.
+            </p>
+        </div>
+
+        <div class="selected-ingredients" data-selected-ingredients>
+            @for (var i = 0; i < Model.Ingredients.Count; i++)
+            {
+                var ingredient = Model.Ingredients[i];
+                var isSelected = ingredient.IsSelected;
+                var rowClass = isSelected ? "ingredient-entry" : "ingredient-entry d-none";
+                var quantityClass = isSelected ? "ingredient-quantity-field" : "ingredient-quantity-field d-none";
+
+                <div class="@rowClass" data-ingredient-row data-ingredient-id="@ingredient.IngredientId">
+                    <input type="hidden" asp-for="Ingredients[i].IngredientId" />
+                    <input type="hidden" asp-for="Ingredients[i].IngredientName" />
+                    <input type="hidden" asp-for="Ingredients[i].UnitName" />
+                    <input type="hidden"
+                           name="Ingredients[@i].IsSelected"
+                           value="@isSelected.ToString().ToLowerInvariant()"
+                           data-ingredient-selected />
+
+                    <div class="ingredient-entry-name">
+                        <strong>@ingredient.IngredientName</strong>
+                        <span>@ingredient.UnitName</span>
+                    </div>
+
+                    <div class="@quantityClass" data-ingredient-quantity-wrap>
+                        <label asp-for="Ingredients[i].Quantity" class="form-label mb-1">Amount used</label>
+                        <div class="input-group input-group-sm">
+                            <input asp-for="Ingredients[i].Quantity"
+                                   class="form-control"
+                                   type="number"
+                                   min="0.01"
+                                   step="0.01"
+                                   placeholder="Quantity"
+                                   required="@isSelected"
+                                   disabled="@(!isSelected)"
+                                   data-ingredient-quantity />
+                            <span class="input-group-text">@ingredient.UnitName</span>
+                        </div>
+                        <span asp-validation-for="Ingredients[i].Quantity" class="text-danger small"></span>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-sm"
+                            data-ingredient-remove
+                            aria-label="Remove @ingredient.IngredientName">
+                        Remove
+                    </button>
+                </div>
+            }
+        </div>
+
+        <p class="empty-state ingredient-picker-empty @(hasSelectedIngredients ? "d-none" : string.Empty)" data-selected-ingredients-empty>
+            Press Add Ingredient, choose from the searchable list, then enter the amount used.
+        </p>
+    }
+
+    <span asp-validation-for="Ingredients" class="text-danger d-block mt-2"></span>
+</div>
