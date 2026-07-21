@@ -1,11 +1,19 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using restaurant_web_app.Models;
+using Microsoft.AspNetCore.Http;
 
 namespace restaurant_web_app.Data;
 
 public class RestaurantDbContext : DbContext
 {
-    public RestaurantDbContext(DbContextOptions<RestaurantDbContext> options) : base(options) { }
+    private readonly IHttpContextAccessor? _httpContextAccessor;
+
+    public RestaurantDbContext(
+        DbContextOptions<RestaurantDbContext> options,
+        IHttpContextAccessor? httpContextAccessor = null) : base(options)
+    {
+        _httpContextAccessor = httpContextAccessor;
+    }
 
     public DbSet<Meal> Meals => Set<Meal>();
     public DbSet<MealCategory> MealCategories => Set<MealCategory>();
@@ -78,6 +86,83 @@ public class RestaurantDbContext : DbContext
             new Unit { Id = 4, Name = "Liter" },
             new Unit { Id = 5, Name = "Piece" }
         );
+
+        modelBuilder.Entity<User>().HasData(
+            new User
+            {
+                Id = 1,
+                FullName = "admin_one",
+                Email = "admin_one",
+                PasswordHash = "admin_one",
+                Role = "Admin",
+                CreatedAt = new DateTime(2026, 7, 20)
+            },
+            new User
+            {
+                Id = 2,
+                FullName = "admin_two",
+                Email = "admin_two",
+                PasswordHash = "admin_two",
+                Role = "Admin",
+                CreatedAt = new DateTime(2026, 7, 20)
+            }
+        );
+    }
+
+    public override int SaveChanges()
+    {
+        SaveAdminId();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        SaveAdminId();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    private void SaveAdminId()
+    {
+        var adminId = _httpContextAccessor?.HttpContext?.Session.GetInt32("AdminId");
+
+        if (adminId is null)
+        {
+            return;
+        }
+
+        foreach (var entry in ChangeTracker.Entries<Meal>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.CreateUserId = adminId;
+                entry.Entity.UpdateUserId = adminId;
+                entry.Entity.CreatedAt = DateTime.Now;
+                entry.Entity.UpdatedAt = DateTime.Now;
+            }
+
+            if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.UpdateUserId = adminId;
+                entry.Entity.UpdatedAt = DateTime.Now;
+            }
+        }
+
+        foreach (var entry in ChangeTracker.Entries<Ingredient>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.CreateUserId = adminId;
+                entry.Entity.UpdateUserId = adminId;
+                entry.Entity.CreatedAt = DateTime.Now;
+                entry.Entity.UpdatedAt = DateTime.Now;
+            }
+
+            if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.UpdateUserId = adminId;
+                entry.Entity.UpdatedAt = DateTime.Now;
+            }
+        }
     }
 }
 

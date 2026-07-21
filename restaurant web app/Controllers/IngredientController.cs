@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using restaurant_web_app.Filters;
 using restaurant_web_app.Models;
 using restaurant_web_app.Repository;
 using restaurant_web_app.ViewModels;
 
 namespace restaurant_web_app.Controllers;
 
+[AdminOnly]
 public class IngredientController : Controller
 {
     private readonly IIngredientRepository _ingredientRepository;
