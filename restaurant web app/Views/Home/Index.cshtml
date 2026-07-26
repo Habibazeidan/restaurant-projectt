@@ -1,11 +1,131 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
 <div class="page-header mb-4">
     <p class="eyebrow mb-2">Restaurant Studio</p>
-    <h1 class="h2 mb-1">Welcome</h1>
-    <p class="text-muted mb-0">Login as admin to manage meals and ingredients.</p>
+    <h1 class="h2 mb-1">Menu</h1>
+    <p class="text-muted mb-0">Active meals available now.</p>
 </div>
 
-<a class="btn btn-dark" asp-controller="Account" asp-action="Login">Admin Login</a>
+<div id="home-menu">
+    <p class="text-muted">Loading meals...</p>
+</div>
+
+<div class="modal fade" id="mealDetailsModal" tabindex="-1" aria-labelledby="mealDetailsTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="mealDetailsTitle"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="fw-bold mb-2" id="mealDetailsPrice"></p>
+                <p class="text-muted" id="mealDetailsDescription"></p>
+                <h3 class="h6">Ingredients</h3>
+                <ul class="mb-0" id="mealDetailsIngredients"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const menuBox = document.getElementById("home-menu");
+        const modalElement = document.getElementById("mealDetailsModal");
+        const modal = new bootstrap.Modal(modalElement);
+        const title = document.getElementById("mealDetailsTitle");
+        const price = document.getElementById("mealDetailsPrice");
+        const description = document.getElementById("mealDetailsDescription");
+        const ingredients = document.getElementById("mealDetailsIngredients");
+
+        fetch("/api/home/active-meals")
+            .then(response => response.json())
+            .then(categories => {
+                menuBox.innerHTML = "";
+
+                if (categories.length === 0) {
+                    menuBox.innerHTML = '<div class="alert alert-info">No active meals found.</div>';
+                    return;
+                }
+
+                categories.forEach(category => {
+                    const section = document.createElement("section");
+                    section.className = "home-category";
+
+                    const heading = document.createElement("h2");
+                    heading.className = "h5 mb-3";
+                    heading.textContent = category.categoryName;
+                    section.appendChild(heading);
+
+                    const row = document.createElement("div");
+                    row.className = "home-meal-row";
+
+                    category.meals.forEach(meal => {
+                        const card = document.createElement("div");
+                        card.className = "home-meal-card";
+                        card.tabIndex = 0;
+
+                        if (meal.imageUrl) {
+                            const image = document.createElement("img");
+                            image.src = meal.imageUrl;
+                            image.alt = meal.name;
+                            card.appendChild(image);
+                        }
+
+                        const name = document.createElement("span");
+                        name.textContent = meal.name;
+
+                        const mealPrice = document.createElement("strong");
+                        mealPrice.textContent = Number(meal.price).toFixed(2);
+
+                        card.appendChild(name);
+                        card.appendChild(mealPrice);
+
+                        const addButton = document.createElement("button");
+                        addButton.type = "button";
+                        addButton.className = "btn btn-sm btn-dark home-add-button";
+                        addButton.textContent = "+";
+                        addButton.title = "Add to cart";
+                        addButton.setAttribute("aria-label", `Add ${meal.name} to cart`);
+                        addButton.addEventListener("click", (event) => {
+                            event.stopPropagation();
+                            window.restaurantCart?.add(meal.id);
+                        });
+
+                        card.appendChild(addButton);
+
+                        card.addEventListener("click", () => showMeal(meal));
+                        card.addEventListener("keydown", (event) => {
+                            if (event.key === "Enter") {
+                                showMeal(meal);
+                            }
+                        });
+                        row.appendChild(card);
+                    });
+
+                    section.appendChild(row);
+                    menuBox.appendChild(section);
+                });
+            });
+
+        function showMeal(meal) {
+            title.textContent = meal.name;
+            price.textContent = Number(meal.price).toFixed(2);
+            description.textContent = meal.description || "No description.";
+            ingredients.innerHTML = "";
+
+            if (!meal.ingredients || meal.ingredients.length === 0) {
+                ingredients.innerHTML = "<li>No ingredients listed.</li>";
+            } else {
+                meal.ingredients.forEach(item => {
+                    const li = document.createElement("li");
+                    li.textContent = `${item.name}: ${item.quantity} ${item.unit}`;
+                    ingredients.appendChild(li);
+                });
+            }
+
+            modal.show();
+        }
+    </script>
+}

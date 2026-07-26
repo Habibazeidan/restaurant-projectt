@@ -12,4 +12,6 @@ public class User
     public string Role { get; set; } = "Guest";
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
 }

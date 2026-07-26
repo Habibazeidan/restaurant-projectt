@@ -11,8 +11,10 @@
 </head>
 <body>
     @{
-        var isLoggedIn = Context.Session.GetInt32("AdminId") is not null;
-        var adminName = Context.Session.GetString("AdminName");
+        var isLoggedIn = Context.Session.GetInt32("UserId") is not null;
+        var userName = Context.Session.GetString("UserName");
+        var userRole = Context.Session.GetString("UserRole");
+        var isAdmin = userRole == "Admin";
     }
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm app-navbar mb-4">
@@ -27,7 +29,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        @if (isLoggedIn)
+                        @if (isAdmin)
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Meal" asp-action="Index">Meals</a>
@@ -38,9 +40,13 @@
                         }
                     </ul>
                     <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-sm btn-light cart-nav-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas" aria-label="Open cart">
+                            <span aria-hidden="true">&#128722;</span>
+                            <span class="cart-count" data-cart-count>0</span>
+                        </button>
                         @if (isLoggedIn)
                         {
-                            <span class="navbar-text text-white">@adminName</span>
+                            <span class="navbar-text text-white">@userName</span>
                             <form asp-controller="Account" asp-action="Logout" method="post">
                                 <button type="submit" class="btn btn-sm btn-light">Logout</button>
                             </form>
@@ -48,6 +54,7 @@
                         else
                         {
                             <a class="btn btn-sm btn-light" asp-controller="Account" asp-action="Login">Login</a>
+                            <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Signup">Signup</a>
                         }
                     </div>
                 </div>
@@ -58,6 +65,37 @@
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
+    </div>
+
+    <div class="offcanvas offcanvas-end cart-offcanvas" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title h5" id="cartOffcanvasLabel">Cart</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="cart-items" data-cart-items>
+                <p class="text-muted mb-0">Cart is empty.</p>
+            </div>
+
+            <div class="cart-total mt-3">
+                <span>Total Price</span>
+                <strong data-cart-total>0.00</strong>
+            </div>
+
+            <div class="mt-3">
+                <label class="form-label" for="cartDeliveryAddress">Delivery Address</label>
+                <input class="form-control" id="cartDeliveryAddress" data-cart-address />
+            </div>
+
+            <div class="mt-3">
+                <label class="form-label" for="cartNotes">Notes</label>
+                <textarea class="form-control" id="cartNotes" rows="3" data-cart-notes></textarea>
+            </div>
+
+            <div class="cart-message text-muted mt-3" data-cart-message></div>
+
+            <button class="btn btn-dark w-100 mt-3" type="button" data-cart-checkout>Checkout</button>
+        </div>
     </div>
 
     <footer class="footer app-footer">

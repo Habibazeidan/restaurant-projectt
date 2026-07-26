@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using restaurant_web_app.Data;
+using restaurant_web_app.Models;
 using restaurant_web_app.ViewModels;
 
 namespace restaurant_web_app.Controllers;
@@ -19,6 +20,11 @@ public class AccountController : Controller
         return View(new LoginVM());
     }
 
+    public IActionResult Signup()
+    {
+        return View(new SignupVM());
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginVM vm)
@@ -28,22 +34,59 @@ public class AccountController : Controller
             return View(vm);
         }
 
-        var admin = await _context.Users
+        var user = await _context.Users
             .FirstOrDefaultAsync(u =>
-                u.FullName == vm.AdminName &&
-                u.PasswordHash == vm.Password &&
-                u.Role == "Admin");
+                (u.Email == vm.LoginName || u.FullName == vm.LoginName) &&
+                u.PasswordHash == vm.Password);
 
-        if (admin is null)
+        if (user is null)
         {
-            ModelState.AddModelError(string.Empty, "Wrong admin name or password.");
+            ModelState.AddModelError(string.Empty, "Wrong login or password.");
             return View(vm);
         }
 
-        HttpContext.Session.SetInt32("AdminId", admin.Id);
-        HttpContext.Session.SetString("AdminName", admin.FullName);
+        SaveUserSession(user);
 
-        return RedirectToAction("Index", "Meal");
+        if (user.Role == "Admin")
+        {
+            return RedirectToAction("Index", "Meal");
+        }
+
+        return RedirectToAction("Index", "Home");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Signup(SignupVM vm)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(vm);
+        }
+
+        var email = vm.Email.Trim();
+        var hasEmail = await _context.Users.AnyAsync(u => u.Email == email);
+
+        if (hasEmail)
+        {
+            ModelState.AddModelError(nameof(vm.Email), "Email already exists.");
+            return View(vm);
+        }
+
+        var user = new User
+        {
+            FullName = vm.FullName.Trim(),
+            Email = email,
+            PasswordHash = vm.Password,
+            Phone = vm.Phone,
+            Role = "Guest",
+            CreatedAt = DateTime.Now
+        };
+
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Login));
     }
 
     [HttpPost]
@@ -52,5 +95,17 @@ public class AccountController : Controller
     {
         HttpContext.Session.Clear();
         return RedirectToAction("Index", "Home");
+    }
+
+    private void SaveUserSession(User user)
+    {
+        HttpContext.Session.SetInt32("UserId", user.Id);
+        HttpContext.Session.SetString("UserName", user.FullName);
+        HttpContext.Session.SetString("UserRole", user.Role);
+
+        if (user.Role == "Admin")
+        {
+            HttpContext.Session.SetInt32("AdminId", user.Id);
+        }
     }
 }
