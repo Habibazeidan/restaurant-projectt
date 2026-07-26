@@ -11,8 +11,10 @@
 </head>
 <body>
     @{
-        var isLoggedIn = Context.Session.GetInt32("AdminId") is not null;
-        var adminName = Context.Session.GetString("AdminName");
+        var isLoggedIn = Context.Session.GetInt32("UserId") is not null;
+        var userName = Context.Session.GetString("UserName");
+        var userRole = Context.Session.GetString("UserRole");
+        var isAdmin = userRole == "Admin";
     }
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm app-navbar mb-4">
@@ -27,7 +29,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        @if (isLoggedIn)
+                        @if (isAdmin)
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Meal" asp-action="Index">Meals</a>
@@ -40,7 +42,7 @@
                     <div class="d-flex align-items-center gap-2">
                         @if (isLoggedIn)
                         {
-                            <span class="navbar-text text-white">@adminName</span>
+                            <span class="navbar-text text-white">@userName</span>
                             <form asp-controller="Account" asp-action="Logout" method="post">
                                 <button type="submit" class="btn btn-sm btn-light">Logout</button>
                             </form>
@@ -48,6 +50,7 @@
                         else
                         {
                             <a class="btn btn-sm btn-light" asp-controller="Account" asp-action="Login">Login</a>
+                            <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Signup">Signup</a>
                         }
                     </div>
                 </div>

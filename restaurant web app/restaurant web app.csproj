@@ -8,6 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Views\Meals\**" />
+    <Compile Remove="Views\Menus\**" />
+    <Compile Remove="Views\menu\**" />
+    <Content Remove="Views\Meals\**" />
+    <Content Remove="Views\Menus\**" />
+    <Content Remove="Views\menu\**" />
+    <EmbeddedResource Remove="Views\Meals\**" />
+    <EmbeddedResource Remove="Views\Menus\**" />
+    <EmbeddedResource Remove="Views\menu\**" />
+    <None Remove="Views\Meals\**" />
+    <None Remove="Views\Menus\**" />
+    <None Remove="Views\menu\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -22,9 +37,6 @@
   <ItemGroup>
     <Folder Include="Models\Entities\" />
     <Folder Include="Repository\" />
-    <Folder Include="Views\Meals\" />
-    <Folder Include="Views\menu\" />
-    <Folder Include="Views\Menus\" />
     <Folder Include="wwwroot\upload\meals\" />
   </ItemGroup>
 

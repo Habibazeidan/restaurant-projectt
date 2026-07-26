@@ -163,6 +163,55 @@ a {
   padding: 18px;
 }
 
+.home-category {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+}
+
+.home-meal-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.home-meal-card {
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  flex: 0 0 170px;
+  min-height: 160px;
+  overflow: hidden;
+  padding: 0 0 12px;
+  text-align: left;
+}
+
+.home-meal-card img {
+  aspect-ratio: 16 / 9;
+  display: block;
+  margin-bottom: 10px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.home-meal-card span,
+.home-meal-card strong {
+  display: block;
+  padding: 0 12px;
+}
+
+.home-meal-card span {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.home-meal-card:hover,
+.home-meal-card:focus {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .form-panel {
   border: 1px solid var(--ink);
   border-radius: 8px;
