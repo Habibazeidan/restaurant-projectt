@@ -184,6 +184,7 @@ a {
   min-height: 160px;
   overflow: hidden;
   padding: 0 0 12px;
+  position: relative;
   text-align: left;
 }
 
@@ -210,6 +211,75 @@ a {
 .home-meal-card:focus {
   background: var(--ink);
   color: var(--paper);
+}
+
+.home-add-button {
+  bottom: 10px;
+  min-width: 34px;
+  position: absolute;
+  right: 10px;
+}
+
+.cart-nav-button {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.cart-count {
+  background: var(--ink);
+  border-radius: 999px;
+  color: var(--paper);
+  font-size: 0.76rem;
+  min-width: 20px;
+  padding: 1px 6px;
+}
+
+.cart-offcanvas {
+  border-left: 1px solid var(--ink);
+}
+
+.cart-items {
+  display: grid;
+  gap: 12px;
+}
+
+.cart-item {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 64px 1fr auto;
+  padding: 10px;
+}
+
+.cart-item img {
+  aspect-ratio: 1;
+  background: var(--soft);
+  border-radius: 6px;
+  object-fit: cover;
+  width: 64px;
+}
+
+.cart-item-empty-image {
+  aspect-ratio: 1;
+  background: var(--soft);
+  border-radius: 6px;
+  width: 64px;
+}
+
+.cart-item-title {
+  display: block;
+  font-weight: 700;
+}
+
+.cart-total {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  padding-top: 14px;
 }
 
 .form-panel {

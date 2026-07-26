@@ -25,4 +25,5 @@ public class Meal
 
     public ICollection<Menu> MealCategoryMeals { get; set; } = new List<Menu>();
     public ICollection<MealIngredient> MealIngredients { get; set; } = new List<MealIngredient>();
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 }

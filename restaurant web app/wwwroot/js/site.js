@@ -218,4 +218,199 @@ document.addEventListener("DOMContentLoaded", () => {
       firstInvalidInput?.focus();
     });
   });
+
+  const cartItemsBox = document.querySelector("[data-cart-items]");
+  const cartTotal = document.querySelector("[data-cart-total]");
+  const cartCount = document.querySelector("[data-cart-count]");
+  const cartMessage = document.querySelector("[data-cart-message]");
+  const checkoutButton = document.querySelector("[data-cart-checkout]");
+  const addressInput = document.querySelector("[data-cart-address]");
+  const notesInput = document.querySelector("[data-cart-notes]");
+  const cartCanvas = document.getElementById("cartOffcanvas");
+
+  const showCartMessage = (message, isError = false) => {
+    if (!cartMessage) {
+      return;
+    }
+
+    cartMessage.textContent = message;
+    cartMessage.classList.toggle("text-danger", isError);
+    cartMessage.classList.toggle("text-muted", !isError);
+  };
+
+  const getJson = async (response) => {
+    try {
+      return await response.json();
+    } catch {
+      return {};
+    }
+  };
+
+  const goToLoginIfNeeded = async (response) => {
+    if (response.status !== 401) {
+      return false;
+    }
+
+    const data = await getJson(response);
+    window.location.href = data.loginUrl || "/Account/Login";
+    return true;
+  };
+
+  const renderCart = (cart) => {
+    if (!cartItemsBox || !cartTotal || !cartCount) {
+      return;
+    }
+
+    const items = cart.items || [];
+    const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+
+    cartItemsBox.replaceChildren();
+    cartCount.textContent = totalQuantity;
+    cartTotal.textContent = Number(cart.totalPrice || 0).toFixed(2);
+
+    if (items.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "text-muted mb-0";
+      empty.textContent = "Cart is empty.";
+      cartItemsBox.appendChild(empty);
+      return;
+    }
+
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "cart-item";
+
+      if (item.imageUrl) {
+        const image = document.createElement("img");
+        image.src = item.imageUrl;
+        image.alt = item.name;
+        row.appendChild(image);
+      } else {
+        const imageBox = document.createElement("div");
+        imageBox.className = "cart-item-empty-image";
+        row.appendChild(imageBox);
+      }
+
+      const info = document.createElement("div");
+
+      const title = document.createElement("span");
+      title.className = "cart-item-title";
+      title.textContent = `${item.name} * ${item.quantity}`;
+
+      const price = document.createElement("small");
+      price.className = "text-muted";
+      price.textContent = Number(item.price).toFixed(2);
+
+      if (item.quantity > 1) {
+        price.textContent += ` each, total ${Number(item.totalPrice).toFixed(2)}`;
+      }
+
+      info.appendChild(title);
+      info.appendChild(price);
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "btn btn-sm btn-outline-secondary";
+      removeButton.textContent = "-";
+      removeButton.title = "Remove one";
+      removeButton.addEventListener("click", () => removeFromCart(item.mealId));
+
+      row.appendChild(info);
+      row.appendChild(removeButton);
+      cartItemsBox.appendChild(row);
+    });
+  };
+
+  const loadCart = async () => {
+    const response = await fetch("/api/cart");
+
+    if (!response.ok) {
+      return;
+    }
+
+    renderCart(await response.json());
+  };
+
+  const showCart = () => {
+    if (!cartCanvas) {
+      return;
+    }
+
+    bootstrap.Offcanvas.getOrCreateInstance(cartCanvas).show();
+  };
+
+  const addToCart = async (mealId) => {
+    const response = await fetch(`/api/cart/add/${mealId}`, {
+      method: "POST"
+    });
+
+    if (await goToLoginIfNeeded(response)) {
+      return;
+    }
+
+    const data = await getJson(response);
+
+    if (!response.ok) {
+      showCartMessage(data.message || "Could not add meal.", true);
+      showCart();
+      return;
+    }
+
+    renderCart(data);
+    showCartMessage("Meal added.");
+    showCart();
+  };
+
+  const removeFromCart = async (mealId) => {
+    const response = await fetch(`/api/cart/remove/${mealId}`, {
+      method: "POST"
+    });
+
+    if (response.ok) {
+      renderCart(await response.json());
+    }
+  };
+
+  const checkout = async () => {
+    const response = await fetch("/api/cart/checkout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        deliveryAddress: addressInput?.value || "",
+        notes: notesInput?.value || ""
+      })
+    });
+
+    if (await goToLoginIfNeeded(response)) {
+      return;
+    }
+
+    const data = await getJson(response);
+
+    if (!response.ok) {
+      showCartMessage(data.message || "Checkout failed.", true);
+      return;
+    }
+
+    if (addressInput) {
+      addressInput.value = "";
+    }
+
+    if (notesInput) {
+      notesInput.value = "";
+    }
+    showCartMessage(`Order #${data.orderId} created.`);
+    await loadCart();
+  };
+
+  checkoutButton?.addEventListener("click", checkout);
+  cartCanvas?.addEventListener("show.bs.offcanvas", loadCart);
+  window.restaurantCart = {
+    add: addToCart,
+    load: loadCart
+  };
+
+  loadCart();
 });
