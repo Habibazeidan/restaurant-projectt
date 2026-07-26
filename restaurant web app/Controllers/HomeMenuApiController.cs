@@ -32,7 +32,12 @@ public class HomeMenuApiController : ControllerBase
             {
                 categoryName = c.Name,
                 meals = c.MealCategoryMeals
-                    .Where(x => x.Meal != null && x.Meal.IsActive)
+                    .Where(x =>
+                        x.Meal != null &&
+                        x.Meal.IsActive &&
+                        x.Meal.MealIngredients.All(mi =>
+                            mi.Ingredient != null &&
+                            mi.Ingredient.CurrentQuantity >= mi.Quantity))
                     .Select(x => new
                     {
                         id = x.Meal!.Id,

@@ -207,6 +207,71 @@ namespace restaurant_web_app.Migrations
                     b.ToTable("Menu");
                 });
 
+            modelBuilder.Entity("restaurant_web_app.Models.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeliveryAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("restaurant_web_app.Models.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MealId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MealId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderItems");
+                });
+
             modelBuilder.Entity("restaurant_web_app.Models.Unit", b =>
                 {
                     b.Property<int>("Id")
@@ -389,6 +454,36 @@ namespace restaurant_web_app.Migrations
                     b.Navigation("MealCategory");
                 });
 
+            modelBuilder.Entity("restaurant_web_app.Models.Order", b =>
+                {
+                    b.HasOne("restaurant_web_app.Models.User", "User")
+                        .WithMany("Orders")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("restaurant_web_app.Models.OrderItem", b =>
+                {
+                    b.HasOne("restaurant_web_app.Models.Meal", "Meal")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("MealId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("restaurant_web_app.Models.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Meal");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("restaurant_web_app.Models.Ingredient", b =>
                 {
                     b.Navigation("MealIngredients");
@@ -399,6 +494,8 @@ namespace restaurant_web_app.Migrations
                     b.Navigation("MealCategoryMeals");
 
                     b.Navigation("MealIngredients");
+
+                    b.Navigation("OrderItems");
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.MealCategory", b =>
@@ -406,9 +503,19 @@ namespace restaurant_web_app.Migrations
                     b.Navigation("MealCategoryMeals");
                 });
 
+            modelBuilder.Entity("restaurant_web_app.Models.Order", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
             modelBuilder.Entity("restaurant_web_app.Models.Unit", b =>
                 {
                     b.Navigation("Ingredients");
+                });
+
+            modelBuilder.Entity("restaurant_web_app.Models.User", b =>
+                {
+                    b.Navigation("Orders");
                 });
 #pragma warning restore 612, 618
         }

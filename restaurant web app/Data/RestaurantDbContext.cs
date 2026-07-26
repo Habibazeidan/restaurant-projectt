@@ -22,6 +22,8 @@ public class RestaurantDbContext : DbContext
     public DbSet<MealIngredient> MealIngredients => Set<MealIngredient>();
     public DbSet<Menu> Menu => Set<Menu>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -70,6 +72,24 @@ public class RestaurantDbContext : DbContext
         modelBuilder.Entity<User>()
             .HasIndex(x => x.Email)
             .IsUnique();
+
+        modelBuilder.Entity<Order>()
+            .HasOne(x => x.User)
+            .WithMany(x => x.Orders)
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(x => x.Order)
+            .WithMany(x => x.OrderItems)
+            .HasForeignKey(x => x.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(x => x.Meal)
+            .WithMany(x => x.OrderItems)
+            .HasForeignKey(x => x.MealId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<MealCategory>().HasData(
             new MealCategory { Id = 1, Name = "Breakfast" },

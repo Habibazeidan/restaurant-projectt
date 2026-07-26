@@ -62,9 +62,9 @@
                     row.className = "home-meal-row";
 
                     category.meals.forEach(meal => {
-                        const card = document.createElement("button");
-                        card.type = "button";
+                        const card = document.createElement("div");
                         card.className = "home-meal-card";
+                        card.tabIndex = 0;
 
                         if (meal.imageUrl) {
                             const image = document.createElement("img");
@@ -82,7 +82,25 @@
                         card.appendChild(name);
                         card.appendChild(mealPrice);
 
+                        const addButton = document.createElement("button");
+                        addButton.type = "button";
+                        addButton.className = "btn btn-sm btn-dark home-add-button";
+                        addButton.textContent = "+";
+                        addButton.title = "Add to cart";
+                        addButton.setAttribute("aria-label", `Add ${meal.name} to cart`);
+                        addButton.addEventListener("click", (event) => {
+                            event.stopPropagation();
+                            window.restaurantCart?.add(meal.id);
+                        });
+
+                        card.appendChild(addButton);
+
                         card.addEventListener("click", () => showMeal(meal));
+                        card.addEventListener("keydown", (event) => {
+                            if (event.key === "Enter") {
+                                showMeal(meal);
+                            }
+                        });
                         row.appendChild(card);
                     });
 
