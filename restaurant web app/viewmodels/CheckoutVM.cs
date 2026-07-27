@@ -2,6 +2,7 @@ namespace restaurant_web_app.ViewModels;
 
 public class CheckoutVM
 {
-    public string? DeliveryAddress { get; set; }
+    public int? AddressId { get; set; }
+    public string? NewAddress { get; set; }
     public string? Notes { get; set; }
 }

@@ -14,4 +14,5 @@ public class User
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public ICollection<Order> Orders { get; set; } = new List<Order>();
+    public ICollection<Address> Addresses { get; set; } = new List<Address>();
 }

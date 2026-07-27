@@ -25,6 +25,30 @@ public class CartController : ControllerBase
         return Ok(await BuildCart());
     }
 
+    [HttpGet("addresses")]
+    public async Task<IActionResult> GetAddresses()
+    {
+        var userId = HttpContext.Session.GetInt32("UserId");
+
+        if (userId is null)
+        {
+            return Unauthorized(new { loginUrl = Url.Action("Login", "Account") });
+        }
+
+        var addresses = await _context.Addresses
+            .Where(x => x.UserId == userId.Value)
+            .OrderBy(x => x.Id)
+            .Select(x => new
+            {
+                id = x.Id,
+                label = x.Label,
+                addressText = x.AddressText
+            })
+            .ToListAsync();
+
+        return Ok(addresses);
+    }
+
     [HttpPost("add/{mealId:int}")]
     public async Task<IActionResult> Add(int mealId)
     {
@@ -105,6 +129,13 @@ public class CartController : ControllerBase
             return BadRequest(new { message = "Some meals are not available." });
         }
 
+        var checkoutAddress = await GetCheckoutAddress(vm, userId.Value);
+
+        if (checkoutAddress is null)
+        {
+            return BadRequest(new { message = "Choose an address or add a new one." });
+        }
+
         var ingredientTotals = new Dictionary<int, decimal>();
         var ingredients = new Dictionary<int, Ingredient>();
 
@@ -140,7 +171,7 @@ public class CartController : ControllerBase
         var order = new Order
         {
             UserId = userId.Value,
-            DeliveryAddress = vm.DeliveryAddress,
+            Address = checkoutAddress,
             Notes = vm.Notes,
             OrderDate = DateTime.Now,
             CreatedAt = DateTime.Now
@@ -180,6 +211,31 @@ public class CartController : ControllerBase
             message = "Order created.",
             orderId = order.Id
         });
+    }
+
+    private async Task<Address?> GetCheckoutAddress(CheckoutVM vm, int userId)
+    {
+        if (!string.IsNullOrWhiteSpace(vm.NewAddress))
+        {
+            var address = new Address
+            {
+                UserId = userId,
+                Label = "Checkout",
+                AddressText = vm.NewAddress.Trim(),
+                CreatedAt = DateTime.Now
+            };
+
+            _context.Addresses.Add(address);
+            return address;
+        }
+
+        if (vm.AddressId is null)
+        {
+            return null;
+        }
+
+        return await _context.Addresses
+            .FirstOrDefaultAsync(x => x.Id == vm.AddressId.Value && x.UserId == userId);
     }
 
     private async Task<object> BuildCart()

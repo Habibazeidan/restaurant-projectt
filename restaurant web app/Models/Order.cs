@@ -9,8 +9,10 @@ public class Order
     public int UserId { get; set; }
     public User? User { get; set; }
 
+    public int? AddressId { get; set; }
+    public Address? Address { get; set; }
+
     public DateTime OrderDate { get; set; } = DateTime.Now;
-    public string? DeliveryAddress { get; set; }
     public string? Notes { get; set; }
 
     [Column(TypeName = "decimal(18,2)")]

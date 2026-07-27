@@ -15,4 +15,9 @@ public class SignupVM
     public string Password { get; set; } = string.Empty;
 
     public string? Phone { get; set; }
+
+    [Required]
+    public string PrimaryAddress { get; set; } = string.Empty;
+
+    public string? SecondaryAddress { get; set; }
 }

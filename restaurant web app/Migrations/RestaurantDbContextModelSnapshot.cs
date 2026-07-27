@@ -22,6 +22,35 @@ namespace restaurant_web_app.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("restaurant_web_app.Models.Address", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AddressText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Addresses");
+                });
+
             modelBuilder.Entity("restaurant_web_app.Models.Ingredient", b =>
                 {
                     b.Property<int>("Id")
@@ -215,11 +244,11 @@ namespace restaurant_web_app.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AddressId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("DeliveryAddress")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
@@ -234,6 +263,8 @@ namespace restaurant_web_app.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AddressId");
 
                     b.HasIndex("UserId");
 
@@ -374,6 +405,17 @@ namespace restaurant_web_app.Migrations
                         });
                 });
 
+            modelBuilder.Entity("restaurant_web_app.Models.Address", b =>
+                {
+                    b.HasOne("restaurant_web_app.Models.User", "User")
+                        .WithMany("Addresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("restaurant_web_app.Models.Ingredient", b =>
                 {
                     b.HasOne("restaurant_web_app.Models.User", "CreateUser")
@@ -456,11 +498,18 @@ namespace restaurant_web_app.Migrations
 
             modelBuilder.Entity("restaurant_web_app.Models.Order", b =>
                 {
+                    b.HasOne("restaurant_web_app.Models.Address", "Address")
+                        .WithMany("Orders")
+                        .HasForeignKey("AddressId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("restaurant_web_app.Models.User", "User")
                         .WithMany("Orders")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Address");
 
                     b.Navigation("User");
                 });
@@ -482,6 +531,11 @@ namespace restaurant_web_app.Migrations
                     b.Navigation("Meal");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("restaurant_web_app.Models.Address", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("restaurant_web_app.Models.Ingredient", b =>
@@ -515,6 +569,8 @@ namespace restaurant_web_app.Migrations
 
             modelBuilder.Entity("restaurant_web_app.Models.User", b =>
                 {
+                    b.Navigation("Addresses");
+
                     b.Navigation("Orders");
                 });
 #pragma warning restore 612, 618
