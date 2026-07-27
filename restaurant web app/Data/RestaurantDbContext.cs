@@ -22,6 +22,7 @@ public class RestaurantDbContext : DbContext
     public DbSet<MealIngredient> MealIngredients => Set<MealIngredient>();
     public DbSet<Menu> Menu => Set<Menu>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<Address> Addresses => Set<Address>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
@@ -77,6 +78,18 @@ public class RestaurantDbContext : DbContext
             .HasOne(x => x.User)
             .WithMany(x => x.Orders)
             .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Address>()
+            .HasOne(x => x.User)
+            .WithMany(x => x.Addresses)
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Order>()
+            .HasOne(x => x.Address)
+            .WithMany(x => x.Orders)
+            .HasForeignKey(x => x.AddressId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<OrderItem>()

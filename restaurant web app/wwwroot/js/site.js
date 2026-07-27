@@ -224,7 +224,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const cartCount = document.querySelector("[data-cart-count]");
   const cartMessage = document.querySelector("[data-cart-message]");
   const checkoutButton = document.querySelector("[data-cart-checkout]");
-  const addressInput = document.querySelector("[data-cart-address]");
+  const addressSelect = document.querySelector("[data-cart-address-id]");
+  const newAddressInput = document.querySelector("[data-cart-new-address]");
   const notesInput = document.querySelector("[data-cart-notes]");
   const cartCanvas = document.getElementById("cartOffcanvas");
 
@@ -331,6 +332,42 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCart(await response.json());
   };
 
+  const loadAddresses = async () => {
+    if (!addressSelect) {
+      return;
+    }
+
+    const response = await fetch("/api/cart/addresses");
+
+    if (response.status === 401) {
+      return;
+    }
+
+    if (!response.ok) {
+      return;
+    }
+
+    const currentValue = addressSelect.value;
+    const addresses = await response.json();
+    addressSelect.replaceChildren();
+
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.textContent = "Choose address";
+    addressSelect.appendChild(emptyOption);
+
+    addresses.forEach((address) => {
+      const option = document.createElement("option");
+      option.value = address.id;
+      option.textContent = `${address.label}: ${address.addressText}`;
+      addressSelect.appendChild(option);
+    });
+
+    if (currentValue) {
+      addressSelect.value = currentValue;
+    }
+  };
+
   const showCart = () => {
     if (!cartCanvas) {
       return;
@@ -378,7 +415,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        deliveryAddress: addressInput?.value || "",
+        addressId: addressSelect?.value ? Number(addressSelect.value) : null,
+        newAddress: newAddressInput?.value || "",
         notes: notesInput?.value || ""
       })
     });
@@ -394,8 +432,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (addressInput) {
-      addressInput.value = "";
+    if (newAddressInput) {
+      newAddressInput.value = "";
     }
 
     if (notesInput) {
@@ -403,14 +441,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     showCartMessage(`Order #${data.orderId} created.`);
     await loadCart();
+    await loadAddresses();
   };
 
   checkoutButton?.addEventListener("click", checkout);
-  cartCanvas?.addEventListener("show.bs.offcanvas", loadCart);
+  cartCanvas?.addEventListener("show.bs.offcanvas", () => {
+    loadCart();
+    loadAddresses();
+  });
   window.restaurantCart = {
     add: addToCart,
     load: loadCart
   };
 
   loadCart();
+  loadAddresses();
 });

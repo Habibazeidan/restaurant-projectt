@@ -37,6 +37,18 @@
         <span asp-validation-for="Phone" class="text-danger"></span>
     </div>
 
+    <div class="mb-3">
+        <label asp-for="PrimaryAddress" class="form-label">Primary Address</label>
+        <textarea asp-for="PrimaryAddress" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="PrimaryAddress" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SecondaryAddress" class="form-label">Secondary Address</label>
+        <textarea asp-for="SecondaryAddress" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="SecondaryAddress" class="text-danger"></span>
+    </div>
+
     <button type="submit" class="btn btn-dark">Signup</button>
     <a class="btn btn-outline-secondary" asp-controller="Account" asp-action="Login">Login</a>
 </form>

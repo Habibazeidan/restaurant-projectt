@@ -83,6 +83,23 @@ public class AccountController : Controller
             CreatedAt = DateTime.Now
         };
 
+        user.Addresses.Add(new Address
+        {
+            Label = "Primary",
+            AddressText = vm.PrimaryAddress.Trim(),
+            CreatedAt = DateTime.Now
+        });
+
+        if (!string.IsNullOrWhiteSpace(vm.SecondaryAddress))
+        {
+            user.Addresses.Add(new Address
+            {
+                Label = "Secondary",
+                AddressText = vm.SecondaryAddress.Trim(),
+                CreatedAt = DateTime.Now
+            });
+        }
+
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
