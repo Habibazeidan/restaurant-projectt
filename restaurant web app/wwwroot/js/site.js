@@ -226,6 +226,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const checkoutButton = document.querySelector("[data-cart-checkout]");
   const addressSelect = document.querySelector("[data-cart-address-id]");
   const newAddressInput = document.querySelector("[data-cart-new-address]");
+  const anonymousNameInput = document.querySelector("[data-cart-anonymous-name]");
+  const anonymousEmailInput = document.querySelector("[data-cart-anonymous-email]");
+  const anonymousPhoneInput = document.querySelector("[data-cart-anonymous-phone]");
+  const anonymousAddressInput = document.querySelector("[data-cart-anonymous-address]");
   const notesInput = document.querySelector("[data-cart-notes]");
   const cartCanvas = document.getElementById("cartOffcanvas");
 
@@ -381,10 +385,6 @@ document.addEventListener("DOMContentLoaded", () => {
       method: "POST"
     });
 
-    if (await goToLoginIfNeeded(response)) {
-      return;
-    }
-
     const data = await getJson(response);
 
     if (!response.ok) {
@@ -417,6 +417,10 @@ document.addEventListener("DOMContentLoaded", () => {
       body: JSON.stringify({
         addressId: addressSelect?.value ? Number(addressSelect.value) : null,
         newAddress: newAddressInput?.value || "",
+        anonymousName: anonymousNameInput?.value || "",
+        anonymousEmail: anonymousEmailInput?.value || "",
+        anonymousPhone: anonymousPhoneInput?.value || "",
+        anonymousAddress: anonymousAddressInput?.value || "",
         notes: notesInput?.value || ""
       })
     });
@@ -439,6 +443,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (notesInput) {
       notesInput.value = "";
     }
+
+    if (anonymousNameInput) {
+      anonymousNameInput.value = "";
+    }
+
+    if (anonymousEmailInput) {
+      anonymousEmailInput.value = "";
+    }
+
+    if (anonymousPhoneInput) {
+      anonymousPhoneInput.value = "";
+    }
+
+    if (anonymousAddressInput) {
+      anonymousAddressInput.value = "";
+    }
+
     showCartMessage(`Order #${data.orderId} created.`);
     await loadCart();
     await loadAddresses();
