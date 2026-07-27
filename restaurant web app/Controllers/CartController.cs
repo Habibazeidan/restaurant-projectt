@@ -52,11 +52,6 @@ public class CartController : ControllerBase
     [HttpPost("add/{mealId:int}")]
     public async Task<IActionResult> Add(int mealId)
     {
-        if (HttpContext.Session.GetInt32("UserId") is null)
-        {
-            return Unauthorized(new { loginUrl = Url.Action("Login", "Account") });
-        }
-
         var exists = await _context.Meals.AnyAsync(x => x.Id == mealId && x.IsActive);
 
         if (!exists)
@@ -105,11 +100,6 @@ public class CartController : ControllerBase
     {
         var userId = HttpContext.Session.GetInt32("UserId");
 
-        if (userId is null)
-        {
-            return Unauthorized(new { loginUrl = Url.Action("Login", "Account") });
-        }
-
         var cart = GetCart();
 
         if (!cart.Any())
@@ -129,7 +119,26 @@ public class CartController : ControllerBase
             return BadRequest(new { message = "Some meals are not available." });
         }
 
-        var checkoutAddress = await GetCheckoutAddress(vm, userId.Value);
+        if (userId is null &&
+            (string.IsNullOrWhiteSpace(vm.AnonymousName) ||
+             string.IsNullOrWhiteSpace(vm.AnonymousPhone) ||
+             string.IsNullOrWhiteSpace(vm.AnonymousAddress)))
+        {
+            return BadRequest(new { message = "Enter name, phone, and address." });
+        }
+
+        if (userId is null &&
+            !string.IsNullOrWhiteSpace(vm.AnonymousEmail) &&
+            await _context.Users.AnyAsync(x => x.Email == vm.AnonymousEmail.Trim()))
+        {
+            return BadRequest(new { message = "Email already exists. Leave email empty or use another email." });
+        }
+
+        var anonymousUser = userId is null ? BuildAnonymousUser(vm) : null;
+
+        var checkoutAddress = userId is null
+            ? anonymousUser!.Addresses.First()
+            : await GetCheckoutAddress(vm, userId.Value);
 
         if (checkoutAddress is null)
         {
@@ -170,12 +179,21 @@ public class CartController : ControllerBase
 
         var order = new Order
         {
-            UserId = userId.Value,
             Address = checkoutAddress,
             Notes = vm.Notes,
             OrderDate = DateTime.Now,
             CreatedAt = DateTime.Now
         };
+
+        if (anonymousUser is not null)
+        {
+            order.User = anonymousUser;
+            _context.Users.Add(anonymousUser);
+        }
+        else
+        {
+            order.UserId = userId!.Value;
+        }
 
         foreach (var cartItem in cart)
         {
@@ -211,6 +229,38 @@ public class CartController : ControllerBase
             message = "Order created.",
             orderId = order.Id
         });
+    }
+
+    private User BuildAnonymousUser(CheckoutVM vm)
+    {
+        var user = new User
+        {
+            FullName = vm.AnonymousName!.Trim(),
+            Email = GetAnonymousEmail(vm.AnonymousEmail),
+            PasswordHash = string.Empty,
+            Phone = vm.AnonymousPhone!.Trim(),
+            Role = "Anonymous",
+            CreatedAt = DateTime.Now
+        };
+
+        user.Addresses.Add(new Address
+        {
+            Label = "Primary",
+            AddressText = vm.AnonymousAddress!.Trim(),
+            CreatedAt = DateTime.Now
+        });
+
+        return user;
+    }
+
+    private string GetAnonymousEmail(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return $"anonymous-{Guid.NewGuid():N}@anonymous.local";
+        }
+
+        return email.Trim();
     }
 
     private async Task<Address?> GetCheckoutAddress(CheckoutVM vm, int userId)
